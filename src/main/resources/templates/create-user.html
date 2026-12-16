@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create User - Admin</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span>🔍</span><span class="ko-special">Ko</span>Found
+            </div>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="/admin/dashboard">Dashboard</a></li>
+                <li><a href="/admin/pending-reports">Pending Reports</a></li>
+                <li><a href="/admin/add-category">Add Category</a></li>
+                <li><a href="/admin/create-user">Create User</a></li>
+            </ul>
+            <div class="nav-user">
+                <a href="/logout" class="btn btn-outline btn-small">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="page-container">
+        <div class="page-content">
+            <div class="container" style="max-width: 700px;">
+                <div class="page-header">
+                    <h1>➕ Create New User</h1>
+                    <p>Add admin or staff members to the platform</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <div th:if="${param.success}" class="alert alert-success">
+                            ✅ User created successfully! Check their email for login credentials.
+                        </div>
+                        <div th:if="${param.error}" class="alert alert-error">
+                            ✗ Error creating user: <span th:text="${param.error}"></span>
+                        </div>
+
+                        <form method="post">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="name">Full Name <span style="color: var(--danger-color);">*</span></label>
+                                    <input type="text" id="name" name="name" placeholder="John Smith" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="email">Email Address <span style="color: var(--danger-color);">*</span></label>
+                                    <input type="email" id="email" name="email" placeholder="user@campus.edu" required>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="phoneNumber">Phone Number <span style="color: var(--text-light);">(optional)</span></label>
+                                    <input type="tel" id="phoneNumber" name="phoneNumber" placeholder="+1 (555) 123-4567">
+                                </div>
+                                <div class="form-group">
+                                    <label for="password">Password <span style="color: var(--danger-color);">*</span></label>
+                                    <input type="password" id="password" name="password" placeholder="••••••••" required minlength="6">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="roleId">Role <span style="color: var(--danger-color);">*</span></label>
+                                <select id="roleId" name="roleId" required>
+                                    <option value="">-- Select a role --</option>
+                                    <option th:each="r : ${roles}" th:value="${r.id}" th:text="${r.name}"></option>
+                                </select>
+                            </div>
+
+                            <div class="flex gap-2" style="margin-top: 2rem;">
+                                <button type="submit" class="btn btn-primary">✅ Create User</button>
+                                <a href="/admin/dashboard" class="btn btn-outline">Cancel</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <a href="/admin/dashboard" class="btn btn-ghost">← Back to Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 KoFound. All rights reserved.</p>
+    </footer>
+    <script src="/animations.js"></script>
+</body>
+</html>

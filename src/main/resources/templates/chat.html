@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chat - KoFound</title>
+    <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span>🔍</span><span class="ko-special">Ko</span>Found
+            </div>
+            <div class="nav-user">
+                <a href="/my-matches" class="btn btn-ghost">← Back to Matches</a>
+                <a href="/logout" class="btn btn-outline btn-small">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="page-container">
+        <div class="page-content">
+            <div class="container" style="max-width: 900px;">
+                <div class="page-header">
+                    <h1>💬 Chat with <span th:text="${otherUser.name}"></span></h1>
+                    <p>User ID: <span th:text="${otherUser.publicId}"></span></p>
+                </div>
+
+                <div class="chat-container">
+                    <div class="messages">
+                        <div th:each="msg : ${messages}" 
+                             th:class="'message ' + (${msg.sender.id} == ${#authentication.principal.username} ? 'sent' : 'received')"
+                             style="margin-bottom: 0.5rem;">
+                            <div th:text="${msg.content}" style="word-break: break-word;"></div>
+                            <div class="message-meta" style="margin-top: 0.25rem;">
+                                <span th:text="${msg.sender.name}"></span> •
+                                <span th:text="${#temporals.format(msg.sentAt, 'HH:mm')}"></span>
+                            </div>
+                        </div>
+                        <div th:if="${messages.empty}" style="text-align:center; color: var(--text-light); padding: 2rem;">
+                            <div style="font-size: 3rem; margin-bottom: 1rem;">👋</div>
+                            <p>No messages yet. Start the conversation!</p>
+                        </div>
+                    </div>
+                    <form method="post" action="/chat/send" class="input-area" onsubmit="this.elements['content'].value=this.elements['content'].value.trim(); return this.elements['content'].value.length > 0;">
+                        <input type="hidden" name="matchId" th:value="${match.id}"/>
+                        <input type="text" name="content" placeholder="Type your message..." required autocomplete="off" maxlength="500">
+                        <button type="submit" class="btn btn-primary">Send</button>
+                    </form>
+                </div>
+
+                <div class="mt-4">
+                    <a href="/my-matches" class="btn btn-outline">← Back to Matches</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 Campus Lost & Found Platform. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Auto-scroll to bottom
+        document.addEventListener('DOMContentLoaded', function() {
+            var messagesDiv = document.querySelector('.messages');
+            if (messagesDiv) {
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            }
+        });
+        
+        // Focus on input after page load
+        window.addEventListener('load', function() {
+            var input = document.querySelector('.input-area input[name="content"]');
+            if (input) {
+                input.focus();
+            }
+        });
+    </script>
+    <script src="/animations.js"></script>
+</body>
+</html>

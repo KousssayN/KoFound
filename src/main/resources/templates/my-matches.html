@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Matches - KoFound</title>
+    <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span>🔍</span><span class="ko-special">Ko</span>Found
+            </div>
+            <ul class="nav-links">
+                <li><a href="/report/form">Submit Report</a></li>
+                <li><a href="/my-reports">My Reports</a></li>
+                <li><a href="/my-matches">My Matches</a></li>
+                <li><a href="/profile">Profile</a></li>
+            </ul>
+            <div class="nav-user">
+                <span class="user-badge" th:text="${currentUser.name}"></span>
+                <a href="/logout" class="btn btn-outline btn-small">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="page-container">
+        <div class="page-content">
+            <div class="container">
+<div class="page-header">
+                    <h1>🤝 My Matches</h1>
+                    <p>Potential matches for your lost or found items</p>
+                </div>
+                
+                <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+                <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+                <!-- Empty State -->
+                <div th:if="${matches.empty}" class="empty-state">
+                    <div class="empty-state-icon">🔍</div>
+                    <h3>No Matches Yet</h3>
+                    <p>When someone reports an item that matches yours, it will appear here.</p>
+                    <a href="/report/form" class="btn btn-primary">Submit a Report</a>
+                </div>
+
+                <!-- Matches List -->
+                <div th:each="match : ${matches}">
+                    <div class="match-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <div>
+                                <div style="font-weight: 600; color: var(--primary-color); font-size: 1.1rem;">
+                                    Match Score: <span th:text="${match.score}">95</span>%
+                                </div>
+                                <span class="badge" th:class="'badge badge-' + ${match.status.name().toLowerCase()}"
+                                    th:text="${match.status}"></span>
+                            </div>
+                        </div>
+
+                        <div class="report-meta">
+                            <div class="meta-item">
+                                <label>🚨 Lost Item:</label>
+                                <span th:text="${match.lostReport.title}"></span>
+                            </div>
+                            <div class="meta-item">
+                                <label>Reporter:</label>
+                                <span th:text="${match.lostReport.user.name} + ' (ID: ' + ${match.lostReport.user.publicId} + ')'"></span>
+                            </div>
+                        </div>
+
+                        <div th:if="${match.lostReport.photoPath}" class="report-photo">
+<img th:src="@{${match.lostReport.photoPath}}" th:attr="data-fullsrc=${match.lostReport.photoPath}" class="photo-thumb" alt="Lost item photo"/>
+                        </div>
+
+                        <hr style="margin: 1rem 0; border: none; border-top: 1px solid var(--neutral-border);">
+
+                        <div class="report-meta">
+                            <div class="meta-item">
+                                <label>🎁 Found Item:</label>
+                                <span th:text="${match.foundReport.title}"></span>
+                            </div>
+                            <div class="meta-item">
+                                <label>Reporter:</label>
+                                <span th:text="${match.foundReport.user.name} + ' (ID: ' + ${match.foundReport.user.publicId} + ')'"></span>
+                            </div>
+                        </div>
+
+                        <div th:if="${match.foundReport.photoPath}" class="report-photo">
+<img th:src="@{${match.foundReport.photoPath}}" th:attr="data-fullsrc=${match.foundReport.photoPath}" class="photo-thumb" alt="Found item photo"/>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="report-actions mt-4">
+                            <!-- PENDING: Confirm/Reject buttons (only for lost item owner) -->
+                            <div th:if="${match.status.name() == 'PENDING'}" class="flex gap-2" style="width: 100%;">
+                                <div th:if="${currentUser.email == match.lostReport.user.email}" class="flex gap-2" style="width: 100%;">
+                                    <a th:href="@{/confirm-match/{id}(id=${match.id})}" class="btn btn-success" style="flex: 1;">✅ Confirm Match</a>
+                                    <a th:href="@{/reject-match/{id}(id=${match.id})}" class="btn btn-danger" style="flex: 1;">❌ Not a Match</a>
+                                </div>
+                            </div>
+
+                            <!-- CONFIRMED: Chat and Mark as Recovered -->
+                            <div th:if="${match.status.name() == 'CONFIRMED'}" class="flex gap-2" style="width: 100%; flex-wrap: wrap;">
+                                <a th:href="@{/chat/match/{id}(id=${match.id})}" class="btn btn-secondary" style="flex: 1; min-width: 150px;">💬 Chat</a>
+                                <a th:if="${currentUser.email == match.lostReport.user.email}" th:href="@{/mark-recovered/{id}(id=${match.id})}" class="btn btn-success" style="flex: 1; min-width: 150px;">📦 Mark as Recovered</a>
+                            </div>
+
+                            <!-- RECOVERED: Show chat link only -->
+                            <div th:if="${match.status.name() == 'RECOVERED'}" class="flex gap-2" style="width: 100%;">
+                                <a th:href="@{/chat/match/{id}(id=${match.id})}" class="btn btn-secondary" style="flex: 1;">💬 Chat</a>
+                                <span class="btn btn-success" style="text-align: center; flex: 1;">✓ Recovered</span>
+                            </div>
+
+                            <!-- REJECTED: No actions -->
+                            <div th:if="${match.status.name() == 'REJECTED'}">
+                                <span class="badge badge-rejected">Match Rejected</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pagination -->
+                <div th:if="${totalPages > 1}" class="pagination">
+                    <a th:if="${currentPage > 0}" th:href="@{/my-matches(page=${currentPage - 1})}">← Previous</a>
+                    <span th:each="i: ${#numbers.sequence(0, totalPages - 1)}">
+                        <a th:if="${i != currentPage}" th:href="@{/my-matches(page=${i})}" th:text="${i + 1}"></a>
+                        <span th:unless="${i != currentPage}" th:text="${i + 1}"></span>
+                    </span>
+                    <a th:if="${currentPage + 1 < totalPages}" th:href="@{/my-matches(page=${currentPage + 1})}">Next →</a>
+                </div>
+
+                <div class="mt-4">
+                    <a href="/" class="btn btn-ghost">← Back to Home</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 KoFound. All rights reserved.</p>
+    </footer>
+    <!-- Image Modal Popup -->
+    <div id="imageModal" class="image-modal">
+        <div class="modal-content">
+            <img id="modalImg" class="modal-img" alt="Full size image">
+            <span id="closeModal" class="close-modal">&times;</span>
+        </div>
+    </div>
+    
+    <script src="/animations.js"></script>
+</body>
+</html>

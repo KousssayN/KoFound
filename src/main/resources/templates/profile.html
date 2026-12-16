@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - KoFound</title>
+    <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span>🔍</span><span class="ko-special">Ko</span>Found
+            </div>
+            <div class="nav-user">
+                <span class="user-badge" th:text="${user.name}"></span>
+                <a href="/logout" class="btn btn-outline btn-small">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="page-container">
+        <div class="page-content">
+            <div class="container">
+                <div class="page-header">
+                    <h1>👤 My Profile</h1>
+                    <p>Manage your account settings and preferences</p>
+                </div>
+
+                <!-- Profile Status -->
+                <div class="profile-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">🆔</div>
+                        <div class="stat-content">
+                            <h3 th:text="${user.publicId}">ID-XXXX</h3>
+                            <p th:text="${user.role.name}">Student</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid">
+                    <!-- Account Information -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h4>Account Information</h4>
+                        </div>
+                        <div class="card-body profile-info">
+                            <div class="info-item">
+                                <label>Full Name</label>
+                                <span th:text="${user.name}">John Doe</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Email</label>
+                                <span th:text="${user.email}">john@example.com</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Phone Number</label>
+                                <span th:text="${user.phoneNumber} ?: 'Not set'">Not set</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Account Type</label>
+                                <span th:text="${user.role.name}">Student</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Update Profile Form -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h4>Update Profile</h4>
+                        </div>
+                        <div class="card-body">
+                            <form method="post" action="/profile/update">
+                                <div th:if="${param.success}" class="alert alert-success">✓ Profile updated successfully!</div>
+                                <div th:if="${param.error}" class="alert alert-error">✗ Current password is incorrect.</div>
+                                
+                                <div class="form-group">
+                                    <label for="displayName">Display Name</label>
+                                    <input type="text" id="displayName" name="name" th:value="${user.name}" required>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="phoneNumber">Phone Number</label>
+                                    <input type="tel" id="phoneNumber" name="phoneNumber" th:value="${user.phoneNumber}">
+                                </div>
+
+                                <div class="password-section">
+                                    <h5>Change Password <span style="color: var(--text-light); font-weight: 400; font-size: 0.9rem;">(optional)</span></h5>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label>Current Password</label>
+                                            <input type="password" name="currentPassword" placeholder="••••••••">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>New Password</label>
+                                            <input type="password" name="newPassword" placeholder="••••••••" minlength="6">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="flex gap-2">
+                                    <button type="submit" class="btn btn-primary">💾 Save Changes</button>
+                                    <a href="/" class="btn btn-outline">Cancel</a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="mt-4">
+                    <a href="/" class="btn btn-ghost">← Back to Home</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 KoFound. All rights reserved.</p>
+    </footer>
+    <script src="/animations.js"></script>
+</body>
+</html>

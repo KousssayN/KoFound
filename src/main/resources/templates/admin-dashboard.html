@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span>🔍</span><span class="ko-special">Ko</span>Found
+            </div>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="/admin/dashboard">Dashboard</a></li>
+                <li><a href="/admin/pending-reports">Pending Reports</a></li>
+                <li><a href="/admin/add-category">Add Category</a></li>
+                <li><a href="/admin/create-user">Create User</a></li>
+            </ul>
+            <div class="nav-user">
+                <a href="/logout" class="btn btn-outline btn-small">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="page-container">
+        <div class="page-content">
+            <div class="container">
+                <div class="page-header">
+                    <h1>📊 Admin Dashboard</h1>
+                    <p>Platform overview and statistics</p>
+                </div>
+
+                <!-- User Statistics -->
+                <h2 style="margin-top: 2rem; margin-bottom: 1rem;">👥 User Accounts</h2>
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-number" th:text="${totalUsers}"></div>
+                        <div class="stat-label">Total Users</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" th:text="${studentCount}"></div>
+                        <div class="stat-label">Students</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" th:text="${staffCount}"></div>
+                        <div class="stat-label">Staff</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" th:text="${adminCount}"></div>
+                        <div class="stat-label">Admins</div>
+                    </div>
+                </div>
+
+                <!-- Report Statistics -->
+                <h2 style="margin-top: 2rem; margin-bottom: 1rem;">📋 Report Statistics</h2>
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-number" th:text="${totalLostEver}"></div>
+                        <div class="stat-label">Total Lost Reports (Ever)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" th:text="${activeLost}"></div>
+                        <div class="stat-label">Active Lost Reports</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" th:text="${activeFound}"></div>
+                        <div class="stat-label">Active Found Reports</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" th:text="${recoveredLost}"></div>
+                        <div class="stat-label">Items Recovered</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" th:text="${expiredLost}"></div>
+                        <div class="stat-label">Expired Lost Reports</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" th:text="${expiredFound}"></div>
+                        <div class="stat-label">Expired Found Reports</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" th:text="${recoveryRate} + '%'"></div>
+                        <div class="stat-label">Recovery Rate</div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 2rem; margin: 2rem 0;">
+                    <div class="chart-container">
+                        <div class="chart-title">📊 Reports by Category</div>
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <div class="chart-title">🗺️ Reports by Location</div>
+                        <canvas id="locationChart"></canvas>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 2rem; margin: 2rem 0; margin-bottom: 3rem;">
+                    <div class="chart-container">
+                        <div class="chart-title">📈 Weekly Trend (Last 7 Days)</div>
+                        <canvas id="weeklyChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <div class="chart-title">📅 Monthly Trend (Last 6 Months)</div>
+                        <canvas id="monthlyChart"></canvas>
+                    </div>
+                </div>
+
+                <div style="text-align: center; gap: 1rem; display: flex; justify-content: center; flex-wrap: wrap;">
+                    <a href="/admin/pending-reports" class="btn btn-warning">⏳ Review Pending Reports</a>
+                    <a href="/admin/create-user" class="btn btn-secondary">➕ Create New User</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 KoFound. All rights reserved.</p>
+    </footer>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        var categoryLabels = /*[[${categoryLabels}]]*/ [];
+        var categoryCounts = /*[[${categoryCounts}]]*/ [];
+        var locationLabels = /*[[${locationLabels}]]*/ [];
+        var locationCounts = /*[[${locationCounts}]]*/ [];
+        var weekLabels = /*[[${weekLabels}]]*/ [];
+        var weekCounts = /*[[${weekCounts}]]*/ [];
+        var monthLabels = /*[[${monthLabels}]]*/ [];
+        var monthCounts = /*[[${monthCounts}]]*/ [];
+        /*]]>*/
+
+        const chartConfig = {
+            responsive: true,
+            plugins: {
+                legend: {
+                    labels: {
+                        font: { size: 12 }
+                    }
+                }
+            }
+        };
+
+        // Category bar chart
+        new Chart(document.getElementById('categoryChart'), {
+            type: 'bar',
+            data: {
+                labels: categoryLabels,
+                datasets: [{
+                    label: 'Number of Reports',
+                    data: categoryCounts,
+                    backgroundColor: '#3b82f6',
+                    borderColor: '#1e40af',
+                    borderWidth: 1
+                }]
+            },
+            options: { ...chartConfig, indexAxis: 'y' }
+        });
+
+        // Location pie chart
+        new Chart(document.getElementById('locationChart'), {
+            type: 'doughnut',
+            data: {
+                labels: locationLabels,
+                datasets: [{
+                    data: locationCounts,
+                    backgroundColor: [
+                        '#3b82f6', '#06b6d4', '#10b981', '#f59e0b', '#ef4444',
+                        '#8b5cf6', '#ec4899', '#14b8a6', '#f97316', '#6366f1'
+                    ],
+                    borderColor: '#ffffff',
+                    borderWidth: 2
+                }]
+            },
+            options: chartConfig
+        });
+
+        // Weekly reports (line chart)
+        new Chart(document.getElementById('weeklyChart'), {
+            type: 'line',
+            data: {
+                labels: weekLabels,
+                datasets: [{
+                    label: 'Reports per Day',
+                    data: weekCounts,
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: { ...chartConfig, scales: { y: { beginAtZero: true } } }
+        });
+
+        // Monthly reports (bar chart)
+        new Chart(document.getElementById('monthlyChart'), {
+            type: 'bar',
+            data: {
+                labels: monthLabels,
+                datasets: [{
+                    label: 'Reports per Month',
+                    data: monthCounts,
+                    backgroundColor: '#f59e0b',
+                    borderColor: '#d97706',
+                    borderWidth: 1
+                }]
+            },
+            options: { ...chartConfig, scales: { y: { beginAtZero: true } } }
+        });
+    </script>
+    <script src="/animations.js"></script>
+</body>
+</html>

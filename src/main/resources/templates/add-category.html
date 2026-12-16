@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Category - Admin</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span>🔍</span><span class="ko-special">Ko</span>Found
+            </div>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="/admin/dashboard">Dashboard</a></li>
+                <li><a href="/admin/pending-reports">Pending Reports</a></li>
+                <li><a href="/admin/add-category">Add Category</a></li>
+                <li><a href="/admin/create-user">Create User</a></li>
+            </ul>
+            <div class="nav-user">
+                <a href="/logout" class="btn btn-outline btn-small">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="page-container">
+        <div class="page-content">
+            <div class="container" style="max-width: 600px;">
+                <div class="page-header">
+                    <h1>➕ Add New Category</h1>
+                    <p>Create a new item category for reports</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <div th:if="${param.success}" class="alert alert-success">
+                            ✅ Category added successfully!
+                        </div>
+
+                        <form action="/admin/add-category" method="post">
+                            <div class="form-group">
+                                <label for="categoryName">Category Name <span style="color: var(--danger-color);">*</span></label>
+                                <input type="text" id="categoryName" name="categoryName" required placeholder="e.g., Laptop, Wallet, Keys, Phone" />
+                            </div>
+
+                            <div class="flex gap-2" style="margin-top: 2rem;">
+                                <button type="submit" class="btn btn-primary">✅ Add Category</button>
+                                <a href="/admin/dashboard" class="btn btn-outline">Cancel</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <a href="/admin/dashboard" class="btn btn-ghost">← Back to Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 KoFound. All rights reserved.</p>
+    </footer>
+    <script src="/animations.js"></script>
+</body>
+</html>

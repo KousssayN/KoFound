@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KoFound</title>
+    <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span>🔍</span><span class="ko-special">Ko</span>Found
+            </div>
+            <ul class="nav-links" th:if="${currentUser}">
+                <li><a href="/report/form">Submit Report</a></li>
+                <li><a href="/my-reports">My Reports</a></li>
+                <li><a href="/my-matches">My Matches</a></li>
+                <li><a href="/profile">Profile</a></li>
+                <li th:if="${currentUser.role.name == 'ADMIN' or currentUser.role.name == 'STAFF'}">
+                    <a href="/admin/dashboard">Dashboard</a>
+                </li>
+            </ul>
+            <div class="nav-user" th:if="${currentUser}">
+                <span class="user-badge" th:text="${currentUser.name}"></span>
+                <a href="/logout" class="btn btn-outline btn-small">Logout</a>
+            </div>
+            <div class="nav-user" th:unless="${currentUser}">
+                <a href="/login" class="btn btn-primary btn-small">Login</a>
+                <a href="/register" class="btn btn-outline btn-small">Register</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="page-container">
+        <div class="page-content">
+            <div class="container">
+                <!-- Logged In User Home -->
+                <div th:if="${currentUser}">
+                    <div class="home-hero">
+                        <h1>Welcome back, <span th:text="${currentUser.name}"></span>! 👋</h1>
+<p class="home-subtitle">You're connected to the KoFound community. Your public ID is <strong th:text="${currentUser.publicId}"></strong> — keep it handy for recovery contacts.</p>
+                    </div>
+
+                    <div class="features-section">
+                        <h2>What would you like to do?</h2>
+                        <div class="quick-links">
+                            <div class="quick-link-card">
+                                <div class="icon">📝</div>
+                                <h3>Submit a Report</h3>
+                                <p>Report a lost or found item. Add photos and details to help others identify your belongings or assist in recovery.</p>
+                                <a href="/report/form">Get Started</a>
+                            </div>
+                            <div class="quick-link-card">
+                                <div class="icon">📋</div>
+                                <h3>My Reports</h3>
+                                <p>View and manage all your active reports. Track responses and connect with users who may have your items.</p>
+                                <a href="/my-reports">View Reports</a>
+                            </div>
+                            <div class="quick-link-card">
+                                <div class="icon">🤝</div>
+                                <h3>My Matches</h3>
+                                <p>See potential matches for your lost items. Start conversations with people who found items matching your descriptions.</p>
+                                <a href="/my-matches">View Matches</a>
+                            </div>
+                            <div class="quick-link-card">
+                                <div class="icon">👤</div>
+                                <h3>My Profile</h3>
+                                <p>Manage your account settings, contact information, and preferences. Keep your profile up to date for better connections.</p>
+                                <a href="/profile">Edit Profile</a>
+                            </div>
+
+                            <!-- Admin Cards -->
+                            <div th:if="${currentUser.role.name == 'ADMIN'}" class="quick-link-card">
+                                <div class="icon">👥</div>
+                                <h3>Manage Users</h3>
+                                <p>Create and manage admin and staff accounts. Control access to the administrative platform features.</p>
+                                <a href="/admin/create-user">Create User</a>
+                            </div>
+
+                            <div th:if="${currentUser.role.name == 'ADMIN' or currentUser.role.name == 'STAFF'}" class="quick-link-card">
+                                <div class="icon">📊</div>
+                                <h3>Platform Analytics</h3>
+                                <p>Monitor platform activity, view statistics, and track system performance at a glance.</p>
+                                <a href="/admin/dashboard">View Dashboard</a>
+                            </div>
+
+                            <div th:if="${currentUser.role.name == 'ADMIN' or currentUser.role.name == 'STAFF'}" class="quick-link-card">
+                                <div class="icon">✅</div>
+                                <h3>Review Reports</h3>
+                                <p>Approve or reject pending report submissions. Maintain platform integrity and quality standards.</p>
+                                <a href="/admin/pending-reports">Review Now</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Stats -->
+                    <div style="margin-top: 3rem;">
+                        <p style="text-align: center; color: var(--text-light); font-size: 0.95rem;">
+                            💡 Tip: Check your matches regularly — the sooner you respond, the better your chances of recovery!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Guest User Home -->
+                <div th:unless="${currentUser}">
+                    <div class="home-hero">
+                        <h1>Lost Something? Find It Here 🔍</h1>
+                        <p class="home-subtitle">KoFound connects you with thousands of users. Report what you've lost or found, then let our smart matching system work its magic. Reconnect with your belongings in minutes, not weeks.</p>
+                        <div class="home-buttons">
+                            <a href="/login" class="btn btn-primary btn-large">Sign In</a>
+                            <a href="/register" class="btn btn-outline btn-large" style="color: white; border-color: white;">Create Account</a>
+                        </div>
+                    </div>
+
+                    <div class="features-section">
+                        <h2>How It Works</h2>
+                        <div class="quick-links">
+                            <div class="quick-link-card">
+                                <div class="icon">✍️</div>
+                                <h3>1. Create Account</h3>
+                                <p>Join in seconds with your email. No lengthy verification process — just instant access to the community.</p>
+                            </div>
+                            <div class="quick-link-card">
+                                <div class="icon">📸</div>
+                                <h3>2. Report Items</h3>
+                                <p>Upload photos and describe what you've lost or found. Our system matches items based on descriptions and categories.</p>
+                            </div>
+                            <div class="quick-link-card">
+                                <div class="icon">🎯</div>
+                                <h3>3. Smart Matching</h3>
+                                <p>Our algorithm connects similar reports. See potential matches instantly without waiting for administrators.</p>
+                            </div>
+                            <div class="quick-link-card">
+                                <div class="icon">💬</div>
+                                <h3>4. Connect & Recover</h3>
+                                <p>Chat securely with matched users. Exchange details safely and recover your belongings quickly.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="features-section">
+                        <h2>Why Choose Us?</h2>
+                        <div class="quick-links">
+                            <div class="quick-link-card">
+                                <div class="icon">🛡️</div>
+                                <h3>Your Privacy Matters</h3>
+                                <p>We protect your personal information. Share only what you need to recover your item — full control is yours.</p>
+                            </div>
+                            <div class="quick-link-card">
+                                <div class="icon">⚡</div>
+                                <h3>Lightning Fast</h3>
+                                <p>No bureaucracy, no delays. Get connected with potential matches minutes after posting. Real results, real quick.</p>
+                            </div>
+                            <div class="quick-link-card">
+                                <div class="icon">🎓</div>
+                                <h3>KoFound Built</h3>
+                                <p>For students, by students. We understand campus life and designed this platform with you in mind.</p>
+                            </div>
+                            <div class="quick-link-card">
+                                <div class="icon">✨</div>
+                                <h3>Smart Technology</h3>
+                                <p>Intelligent matching algorithms learn from your data. The longer you use it, the better the matches.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 3rem; padding: 2rem; background: var(--neutral-light); border-radius: var(--radius); text-align: center;">
+                        <h3>Ready to reunite with your belongings?</h3>
+                        <p style="margin-bottom: 1.5rem; color: var(--neutral-text);">Join thousands of users who've successfully recovered their lost items.</p>
+                        <a href="/register" class="btn btn-primary btn-large">Get Started Now</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 KoFound — Helping users reconnect with what matters.</p>
+    </footer>
+
+    <script src="/animations.js"></script>
+</body>
+</html>

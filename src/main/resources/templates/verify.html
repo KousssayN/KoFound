@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Your Email</title>
+    <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <span style="font-size: 2.5rem; display: block; margin-bottom: 1rem;">📧</span>
+                <h1>Verify Your Email</h1>
+                <p>Enter the code we sent to your email</p>
+            </div>
+            <form method="post" action="/verify" class="auth-form">
+                <div th:if="${param.error}" class="alert alert-error">
+                    ✗ Invalid or expired code. <a href="/resend-code">Resend code</a>
+                </div>
+                <div th:if="${param.resend}" class="alert alert-success">
+                    ✓ A new code has been sent to your email.
+                </div>
+
+                <div class="form-group">
+                    <label for="code">Verification Code</label>
+                    <input type="text" id="code" name="code" pattern="[0-9]{6}" placeholder="000000" required title="6-digit code" inputmode="numeric" maxlength="6">
+                </div>
+                <button type="submit" class="btn btn-primary full-width large">Verify</button>
+            </form>
+            <div class="auth-links">
+                <p><a href="/resend-code">Didn't receive the code? Resend it</a></p>
+                <p><a href="/register" class="btn-link">← Back to registration</a></p>
+            </div>
+        </div>
+    </div>
+    <script src="/animations.js"></script>
+</body>
+</html>

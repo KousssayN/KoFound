@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - KoFound</title>
+    <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <span style="font-size: 2.5rem; display: block; margin-bottom: 1rem;">📝</span>
+                <h1>Join KoFound</h1>
+                <p>Create your account to start recovering items</p>
+            </div>
+            <form action="/register" method="post" class="auth-form">
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" name="name" placeholder="John Doe" required autocomplete="name">
+                </div>
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" placeholder="you@example.com" required autocomplete="email">
+                </div>
+                <div class="form-group">
+                    <label for="phoneNumber">Phone Number <span style="color: var(--text-light);">(optional)</span></label>
+                    <input type="tel" id="phoneNumber" name="phoneNumber" placeholder="+1 (555) 123-4567" autocomplete="tel">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="••••••••" required autocomplete="new-password" minlength="6">
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="termsAccepted" name="termsAccepted" required>
+                        <span class="checkmark"></span>
+                        I agree to the <a href="/terms" target="_blank" class="btn-link">Terms of Service</a><span style="color: var(--danger-color);">*</span>
+                    </label>
+                </div>
+                <button type="submit" class="btn btn-primary full-width large">Create Account</button>
+            </form>
+            <div class="auth-links">
+                <p>Already have an account? <a href="/login">Sign in here</a></p>
+                <p><a href="/" class="btn-link">← Back to Home</a></p>
+            </div>
+        </div>
+    </div>
+    <script src="/animations.js"></script>
+</body>
+</html>
